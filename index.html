@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Валентинка для Филюши</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: linear-gradient(135deg, #d7bde2, #8e44ad);
+    height: 100vh;
+  }
+  /* открытка */
+  .card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 450px;
+    background: #fdeff4;
+    border-radius: 25px;
+    box-shadow: 0 15px 40px rgba(255, 0, 100, 0.25);
+    padding: 30px;
+    text-align: center;
+    border: 3px dashed #ff69b4;
+    animation: float 2s ease-in-out infinite alternate;
+    z-index: 100; /* Карточка всегда сверху */
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    left: 10%;
+    width: 80px;
+    height: 100px;
+    background: #ffb6c1;
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-15deg);
+    z-index: -1;
+    border: 3px dashed #ff69b4;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: 10%;
+    width: 80px;
+    height: 100px;
+    background: #ffb6c1;
+    border-radius: 50% 50% 0 0;
+    transform: rotate(15deg);
+    z-index: -1;
+    border: 3px dashed #ff69b4;
+  }
+  @keyframes float {
+    0% { transform: translate(-50%, -50%); }
+    100% { transform: translate(-50%, -55%); }
+  }
+  h1 { font-size: 32px; color: #ff4d94; margin: 0; font-style: italic; }
+  h3 { font-size: 18px; color: #ff80bf; margin: 10px 0 20px; }
+  p { font-size: 16px; color: #ff1a75; margin: 0 0 20px; }
+  
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+  button { padding: 12px 25px; font-size: 18px; border: none; border-radius: 15px; cursor: pointer; transition: 0.3s ease; }
+  .yes { background: #ff3366; color: white; z-index: 101; }
+  .no { background: #ffb3cc; color: white; }
+  
+  #finalText { margin-top: 20px; font-size: 20px; color: #d60073; display: none; animation: fadeIn 1.2s ease forwards; }
+  @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+  /* падающие сердца */
+  .heart {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: #ff80bf;
+    transform: rotate(-45deg);
+    animation: fall 4s linear infinite;
+    pointer-events: none;
+  }
+  .heart:before, .heart:after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .heart:before { top: -8px; left: 0; }
+  .heart:after { left: 8px; top: 0; }
+  /* падающие звезды */
+  .star {
+    position: absolute;
+    font-size: 20px;
+    color: gold;
+    animation: fall 6s linear infinite;
+    pointer-events: none;
+    text-shadow: 0 0 5px yellow;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+  }
+  /* котики */
+  .cat {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    /* Используем надежную ссылку на прозрачного котика */
+    background-image: url('https://www.vhv.rs/dpng/d/471-4715926_cat-cute-cats-bff-cute-cat-cartoon-png.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.2s ease;
+    will-change: left, top;
+  }
+  /* облачка */
+  .cloud {
+    position: absolute;
+    width: 200px;
+    height: 60px;
+    background: #fff;
+    border-radius: 200px;
+    opacity: 0.3;
+    z-index: 50;
+    pointer-events: none;
+    animation: drift 30s linear infinite;
+  }
+  .cloud:before, .cloud:after {
+    content: '';
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+  }
+  .cloud:before {
+    width: 100px;
+    height: 100px;
+    top: -50px;
+    left: 30px;
+  }
+  .cloud:after {
+    width: 120px;
+    height: 120px;
+    top: -60px;
+    right: 30px;
+  }
+  @keyframes drift {
+    0% { transform: translateX(-250px); }
+    100% { transform: translateX(100vw); }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Для Филюши</h1>
+  <h3>14.02.2026</h3>
+  <p>Ты — моё счастье, моя радость. Я люблю тебя всем сердцем 💖</p>
+  <p>Будешь ли ты моей валентинкой?</p>
+  <div class="buttons">
+    <button class="yes">Конечно ❤️</button>
+    <button class="no">Нет 💔</button>
+  </div>
+  <p id="finalText"></p>
+</div>
+<script>
+const yesBtn = document.querySelector('.yes');
+const noBtn = document.querySelector('.no');
+const finalText = document.getElementById('finalText');
+let yesSize = 18;
+let clickCount = 0;
+const phrases = [
+  "Серьёзно? Не хочешь?",
+  "Может передумаешь?",
+  "Моя любовь очень сильна..",
+  "Пожалуйста...",
+  "Ты правда не хочешь?",
+  "Подумай еще раз!",
+  "Вариантов всё меньше...",
+  "Точно нет?",
+  "Последний шанс!",
+  "Ты всё равно будешь моей валентинкой!"
+];
+// Падающие сердца
+function createHeart() {
+  const heart = document.createElement('div');
+  heart.classList.add('heart');
+  heart.style.left = Math.random() * 100 + 'vw';
+  heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 4000);
+}
+setInterval(createHeart, 400);
+// Падающие звёзды
+function createStar() {
+  const star = document.createElement('div');
+  star.classList.add('star');
+  star.style.left = Math.random() * 100 + 'vw';
+  star.style.animationDuration = (Math.random() * 4 + 3) + 's';
+  star.innerHTML = '★';
+  document.body.appendChild(star);
+  setTimeout(() => star.remove(), 7000);
+}
+setInterval(createStar, 500);
+// Облачка
+function createCloud() {
+  const cloud = document.createElement('div');
+  cloud.classList.add('cloud');
+  cloud.style.left = '-250px';
+  cloud.style.top = (Math.random() * 80 + 10) + 'vh';
+  cloud.style.animationDuration = (Math.random() * 20 + 20) + 's';
+  cloud.style.transform = `scale(${Math.random() * 0.5 + 0.5})`;
+  document.body.appendChild(cloud);
+  setTimeout(() => cloud.remove(), 50000);
+}
+setInterval(createCloud, 5000);
+// Кнопка "Нет"
+noBtn.addEventListener('click', () => {
+  clickCount++;
+  yesSize += 10;
+  yesBtn.style.fontSize = yesSize + 'px';
+  yesBtn.textContent = phrases[Math.min(clickCount - 1, phrases.length - 1)];
+  if (yesSize > 80) {
+    noBtn.style.display = 'none';
+  }
+});
+// Кнопка "Да"
+yesBtn.addEventListener('click', () => {
+  finalText.style.display = 'block';
+  finalText.innerHTML = "Я не сомневался в твоём выборе, мой Филюша 💖<br><small>(Кстати, нажми на котиков!)</small>";
+  yesBtn.style.display = 'none';
+  noBtn.style.display = 'none';
+});
+// Котики
+const cats = [];
+const numCats = 5;
+for (let i = 0; i < numCats; i++) {
+  const catEl = document.createElement('div');
+  catEl.classList.add('cat');
+  
+  // Начальная позиция у нижней части экрана
+  let x = Math.random() * (window.innerWidth - 80);
+  let y = window.innerHeight - (Math.random() * 100 + 100);
+  
+  catEl.style.left = x + 'px';
+  catEl.style.top = y + 'px';
+  document.body.appendChild(catEl);
+  const catObj = {
+    el: catEl,
+    x: x,
+    y: y,
+    vx: (Math.random() - 0.5) * 4,
+    vy: (Math.random() - 0.5) * 1  // уменьшили вертикальную скорость
+  };
+  catEl.addEventListener('click', () => {
+    catEl.style.transform = "scale(1.4) rotate(20deg)";
+    setTimeout(() => catEl.style.transform = "scale(1) rotate(0deg)", 300);
+    // Звук
+    new Audio('https://bigsoundbank.com/UPLOAD/mp3/1010.mp3').play().catch(() => {});
+    // Текст "Purr..."
+    const purrText = document.createElement('div');
+    purrText.style.position = 'absolute';
+    purrText.style.left = (catObj.x + 20) + 'px';
+    purrText.style.top = (catObj.y - 20) + 'px';
+    purrText.style.color = '#ff69b4';
+    purrText.style.fontSize = '16px';
+    purrText.style.opacity = '1';
+    purrText.style.transition = 'opacity 1s';
+    purrText.textContent = 'Purr...';
+    document.body.appendChild(purrText);
+    setTimeout(() => {
+      purrText.style.opacity = '0';
+      setTimeout(() => purrText.remove(), 1000);
+    }, 1000);
+  });
+  cats.push(catObj);
+}
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+function animate() {
+  cats.forEach(c => {
+    // Движение к мышке, если она близко
+    let dx = mouseX - (c.x + 40);
+    let dy = mouseY - (c.y + 40);
+    let dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 250) {
+      c.vx += dx * 0.002;
+      c.vy += dy * 0.002;
+    }
+    // Ограничение скорости
+    const maxSpeed = 3;
+    const speed = Math.sqrt(c.vx * c.vx + c.vy * c.vy);
+    if (speed > maxSpeed) {
+      c.vx = (c.vx / speed) * maxSpeed;
+      c.vy = (c.vy / speed) * maxSpeed;
+    }
+    c.x += c.vx;
+    c.y += c.vy;
+    // Отскок от стен
+    if (c.x <= 0 || c.x >= window.innerWidth - 80) c.vx *= -1;
+    if (c.y <= window.innerHeight * 0.6 || c.y >= window.innerHeight - 80) c.vy *= -1;  // Ограничить движение снизу
+    // Применяем позицию
+    c.el.style.left = c.x + 'px';
+    c.el.style.top = c.y + 'px';
+    
+    // Поворот котика в сторону движения
+    if (c.vx > 0) c.el.style.transform = 'scaleX(1)';
+    else c.el.style.transform = 'scaleX(-1)';
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
